@@ -1,9 +1,7 @@
 use clap::Parser;
 use rand::seq::IndexedRandom;
 use std::collections::HashSet;
-use std::fs::File;
-use std::io::{self, BufWriter, Write};
-use std::path::PathBuf;
+use std::io::{self, Write};
 
 #[derive(Parser, Debug)]
 #[command(about, long_about=None)]
@@ -30,10 +28,6 @@ struct Args {
 
     /// Number of points
     points: u32,
-
-    /// Stores the output in a file
-    #[arg(short, long, value_name = "FILE")]
-    output: Option<PathBuf>,
 
     /// Maximum allowed x value
     #[arg(short, default_value_t = 100.0)]
@@ -140,11 +134,6 @@ NODE_COORD_SECTION\n",
 
     let buffer = header + &to_tsp_format(points) + &String::from("\nEOF\n");
 
-    //if path is used, create a file and write in it, otherwise print on stdout
-    let mut writer: Box<dyn Write> = match args.output {
-        Some(path) => Box::new(BufWriter::new(File::create(path)?)),
-        None => Box::new(BufWriter::new(io::stdout().lock())),
-    };
-    writer.write_all(buffer.as_bytes())?;
+    io::stdout().write_all(buffer.as_bytes())?;
     Ok(())
 }
