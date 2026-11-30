@@ -2,7 +2,8 @@ use clap::Parser;
 use rand::seq::IndexedRandom;
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::prelude::*;
+use std::io::{self, BufWriter, Write};
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(about, long_about=None)]
@@ -16,7 +17,7 @@ struct Args {
     cluster_probability: f32,
 
     /// Radius of a cluster
-    #[arg(short='r',long, default_value_t = 5.0)]
+    #[arg(short = 'r', long, default_value_t = 5.0)]
     cluster_radius: f32,
 
     /// Time it takes for a point to cool down (MeMoCo SPECIFIC)
@@ -30,9 +31,9 @@ struct Args {
     /// Number of points
     points: u32,
 
-    /// Path for the file
-    #[arg(short, long, value_name="FILE", default_value_t=String::from("/dev/stdout"))]
-    output: String,
+    /// Stores the output in a file
+    #[arg(short, long, value_name = "FILE")]
+    output: Option<PathBuf>,
 
     /// Maximum allowed x value
     #[arg(short, default_value_t = 100.0)]
@@ -76,9 +77,11 @@ fn generate_points(
             let chosen_cluster = clusters_pos.choose(&mut rand::rng()).unwrap();
             candidate = Point {
                 x: (chosen_cluster.x
-                    + rand::random_range(-cluster_radius / 2.0..=cluster_radius / 2.0)).clamp(0.0, x_limit),
+                    + rand::random_range(-cluster_radius / 2.0..=cluster_radius / 2.0))
+                .clamp(0.0, x_limit),
                 y: (chosen_cluster.y
-                    + rand::random_range(-cluster_radius / 2.0..=cluster_radius / 2.0)).clamp(0.0, y_limit),
+                    + rand::random_range(-cluster_radius / 2.0..=cluster_radius / 2.0))
+                .clamp(0.0, y_limit),
             };
         } else {
             candidate = Point {
@@ -136,7 +139,12 @@ NODE_COORD_SECTION\n",
     );
 
     let buffer = header + &to_tsp_format(points) + &String::from("\nEOF\n");
-    let mut file = File::create(args.output)?;
-    file.write_all(buffer.as_bytes())?;
+
+    //if path is used, create a file and write in it, otherwise print on stdout
+    let mut writer: Box<dyn Write> = match args.output {
+        Some(path) => Box::new(BufWriter::new(File::create(path)?)),
+        None => Box::new(BufWriter::new(io::stdout().lock())),
+    };
+    writer.write_all(buffer.as_bytes())?;
     Ok(())
 }
