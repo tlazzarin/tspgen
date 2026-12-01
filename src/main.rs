@@ -1,7 +1,6 @@
 use clap::Parser;
 use rand::seq::IndexedRandom;
 use std::collections::HashSet;
-use std::io::{self, Write};
 
 #[derive(Parser, Debug)]
 #[command(about, long_about=None)]
@@ -111,7 +110,7 @@ fn to_tsp_format(points: Vec<Point>) -> String {
     out
 }
 
-fn main() -> std::io::Result<()> {
+fn main(){
     let args = Args::parse();
     let points = generate_points(
         args.x,
@@ -133,7 +132,5 @@ NODE_COORD_SECTION\n",
     );
 
     let buffer = header + &to_tsp_format(points) + &String::from("\nEOF\n");
-
-    io::stdout().write_all(buffer.as_bytes())?;
-    Ok(())
+    println!("{}", buffer);
 }

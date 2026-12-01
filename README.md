@@ -1,4 +1,12 @@
 Generates random instances of the TSP problem with optional clustering using the .tsp file format.
+
+The TSP file specification are based on [this](https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/tsp95.pdf) plus cooldown count and cooldown radius.
+
+To save the output on a file just do
+```sh
+ > tspgen 67 > output.tsp
+```
+
 ```sh
 Usage: tspgen [OPTIONS] <POINTS>
 
@@ -16,8 +24,6 @@ Options:
           Time it takes for a point to cool down (MeMoCo SPECIFIC) [default: 3]
       --cooldown-radius <COOLDOWN_RADIUS>
           Cooldown radius (MeMoCo SPECIFIC) [default: 4]
-  -o, --output <FILE>
-          Path for the file [default: /dev/stdout]
   -x <X>
           Maximum allowed x value [default: 100]
   -y <Y>
